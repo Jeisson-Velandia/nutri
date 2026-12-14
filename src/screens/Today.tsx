@@ -96,7 +96,7 @@ export default function Today({ nav, profile }: { nav: Nav; profile: Profile }) 
 
       <button onClick={() => setEditHealth(true)} className="mx-5 mt-5 grid w-[calc(100%-2.5rem)] grid-cols-2 gap-2 text-left">
         <HealthStat label="Pasos" value={health?.steps != null ? health.steps.toLocaleString('es-CO') : '—'} goal={t.steps ? `/ ${(t.steps / 1000).toFixed(t.steps % 1000 ? 1 : 0)}k` : ''} pct={health?.steps != null && t.steps ? health.steps / t.steps : 0} color="var(--color-accent)" />
-        <HealthStat label="Sueño" value={health?.sleepH != null ? `${Math.floor(health.sleepH)}h ${String(Math.round((health.sleepH % 1) * 60)).padStart(2, '0')}` : '—'} goal={t.sleepH ? `/ ${t.sleepH} h` : ''} pct={health?.sleepH != null && t.sleepH ? health.sleepH / t.sleepH : 0} color="var(--color-protein)" />
+        <HealthStat label="Sueño" value={health?.sleepH != null ? fmtHM(health.sleepH) : '—'} goal={t.sleepH ? `/ ${fmtHM(t.sleepH)}` : ''} pct={health?.sleepH != null && t.sleepH ? health.sleepH / t.sleepH : 0} color="var(--color-protein)" />
         <HealthStat label="Calorías activas" value={health?.activeKcal != null ? `${Math.round(health.activeKcal)} kcal` : '—'} goal="" pct={0} color="var(--color-fat)" />
         <HealthStat label="Peso" value={health?.weightKg != null ? `${health.weightKg} kg` : '—'} goal="" pct={0} color="var(--color-carbs)" />
       </button>
@@ -259,7 +259,14 @@ function HealthStat({ label, value, goal, pct, color }: { label: string; value: 
 
 function EditHealth({ date, health, onClose }: { date: string; health?: Health; onClose: () => void }) {
   const [steps, setSteps] = useState<string>(health?.steps?.toString() ?? '')
-  const [sleep, setSleep] = useState<string>(health?.sleepH?.toString() ?? '')
+  // Sueño en horas y minutos (se guarda como horas decimales).
+  const initH = health?.sleepH != null ? Math.floor(health.sleepH) : undefined
+  const initM = health?.sleepH != null ? Math.round((health.sleepH - Math.floor(health.sleepH)) * 60) : undefined
+  const [sleepH, setSleepH] = useState<string>(initH?.toString() ?? '')
+  const [sleepM, setSleepM] = useState<string>(initM ? String(initM) : '')
+  const sleepValue = sleepH.trim() === '' && sleepM.trim() === ''
+    ? undefined
+    : +((Number(sleepH || 0) + Math.min(59, Number(sleepM || 0)) / 60).toFixed(2))
   const [weight, setWeight] = useState<string>(health?.weightKg?.toString() ?? '')
   const num = (v: string) => (v.trim() === '' ? undefined : +v.replace(',', '.'))
   return (
@@ -270,12 +277,18 @@ function EditHealth({ date, health, onClose }: { date: string; health?: Health; 
         <p className="text-sm text-muted">Llegan solos desde Salud con el Atajo; aquí puedes corregirlos.</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <label className="text-xs text-muted">Pasos<input type="text" inputMode="numeric" value={steps} onChange={(e) => setSteps(e.target.value)} className="field mt-1" /></label>
-          <label className="text-xs text-muted">Sueño (h)<input type="text" inputMode="decimal" value={sleep} onChange={(e) => setSleep(e.target.value)} className="field mt-1" /></label>
+          <div className="text-xs text-muted">Sueño
+            <div className="mt-1 flex items-center gap-1">
+              <input type="text" inputMode="numeric" placeholder="h" value={sleepH} onChange={(e) => setSleepH(e.target.value.replace(/\D/g, '').slice(0, 2))} className="field px-2 text-center" aria-label="Horas de sueño" />
+              <span>h</span>
+              <input type="text" inputMode="numeric" placeholder="min" value={sleepM} onChange={(e) => setSleepM(e.target.value.replace(/\D/g, '').slice(0, 2))} className="field px-2 text-center" aria-label="Minutos de sueño" />
+            </div>
+          </div>
           <label className="text-xs text-muted">Peso (kg)<input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className="field mt-1" /></label>
         </div>
         <button
           onClick={async () => {
-            await db.health.put({ ...(health ?? {}), date, steps: num(steps), sleepH: num(sleep), weightKg: num(weight), source: 'manual' })
+            await db.health.put({ ...(health ?? {}), date, steps: num(steps), sleepH: sleepValue, weightKg: num(weight), source: 'manual' })
             onClose()
           }}
           className="btn-primary mt-5 w-full"
@@ -292,4 +305,11 @@ function Mini({ label, value }: { label: string; value: string }) {
       <div className="truncate text-xs font-semibold tabular-nums">{value}</div>
     </div>
   )
+}
+
+/** 7.583 → "7h 35"; 7.5 → "7h 30"; 8 → "8h". */
+function fmtHM(h: number) {
+  const hh = Math.floor(h)
+  const mm = Math.round((h - hh) * 60)
+  return mm === 60 ? `${hh + 1}h` : mm ? `${hh}h ${String(mm).padStart(2, '0')}` : `${hh}h`
 }
