@@ -4,7 +4,7 @@ import type { Nav } from '../App'
 import { analyzePlate, analyzeText, readLabel, type LabelResult } from '../lib/gemini'
 import { resizeToBase64 } from '../lib/image'
 import { lookupBarcode } from '../lib/off'
-import { AiSpinner, ErrorBox, Header, Icon, Spinner } from '../ui'
+import { AiSpinner, ErrorBox, Header, Icon, NumberInput, Spinner } from '../ui'
 
 export type ScanMode = 'plate' | 'barcode' | 'label' | 'text'
 
@@ -256,17 +256,13 @@ function LabelForm({ nav, res, barcode }: { nav: Nav; res: LabelResult; barcode?
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre del producto" className="field" />
       <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Marca (opcional)" className="field" />
       <label className="block text-sm text-muted">Porción (g)
-        <input type="number" inputMode="decimal" value={servingG} onChange={(e) => setServingG(e.target.value === '' ? '' : +e.target.value)} className="field mt-1" />
+        <NumberInput value={servingG} onChange={(n) => setServingG(n ?? '')} className="field mt-1" />
       </label>
       <p className="pt-2 text-sm font-medium">Por 100 g</p>
       <div className="grid grid-cols-2 gap-3">
         {fields.map(([k, label]) => (
           <label key={k} className="block text-xs text-muted">{label}
-            <input
-              type="number" inputMode="decimal" value={v[k]}
-              onChange={(e) => setV({ ...v, [k]: e.target.value === '' ? '' : +e.target.value })}
-              className={`field mt-1 ${isUnsure(k) ? 'border-carbs!' : ''}`}
-            />
+            <NumberInput value={v[k]} onChange={(n) => setV({ ...v, [k]: n ?? '' })} className={`field mt-1 ${isUnsure(k) ? 'border-carbs!' : ''}`} />
           </label>
         ))}
       </div>

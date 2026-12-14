@@ -124,3 +124,48 @@ export function AiSpinner({ label }: { label: string }) {
     </div>
   )
 }
+
+/** Convierte "78,5" o "78.5" en 78.5; vacío o inválido → undefined. */
+export function parseDecimal(raw: string): number | undefined {
+  const t = raw.replace(/\s/g, '').replace(',', '.')
+  if (t === '' || t === '.' || t === '-') return undefined
+  const n = Number(t)
+  return isFinite(n) ? n : undefined
+}
+
+/**
+ * Campo numérico que acepta coma o punto decimal (el teclado del iPhone en español muestra coma
+ * y los <input type="number"> de Safari la rechazan). Guarda el texto mientras escribes.
+ */
+export function NumberInput({ value, onChange, decimals = true, className = 'field', placeholder, autoFocus }: {
+  value: number | '' | undefined
+  onChange: (n: number | undefined) => void
+  decimals?: boolean
+  className?: string
+  placeholder?: string
+  autoFocus?: boolean
+}) {
+  const toText = (v: number | '' | undefined) => (v === '' || v == null || !isFinite(v) ? '' : String(v).replace('.', ','))
+  const [text, setText] = useState(toText(value))
+  const [focused, setFocused] = useState(false)
+  // Si el valor cambia desde fuera (botones +/−), se refleja cuando no estás escribiendo.
+  useEffect(() => { if (!focused) setText(toText(value)) }, [value, focused])
+  return (
+    <input
+      type="text"
+      inputMode={decimals ? 'decimal' : 'numeric'}
+      autoComplete="off"
+      placeholder={placeholder}
+      autoFocus={autoFocus}
+      value={text}
+      onFocus={() => setFocused(true)}
+      onBlur={() => { setFocused(false); setText(toText(parseDecimal(text))) }}
+      onChange={(e) => {
+        const raw = decimals ? e.target.value.replace(/[^\d.,]/g, '') : e.target.value.replace(/\D/g, '')
+        setText(raw)
+        onChange(parseDecimal(raw))
+      }}
+      className={`${className} tabular-nums`}
+    />
+  )
+}

@@ -85,6 +85,8 @@ function FoodRow({ f, onClick }: { f: Food | OffProduct; onClick: () => void }) 
   )
 }
 
+const num = (x: string) => Number(String(x).replace(',', '.')) || 0
+
 function ManualForm({ nav, defaultName }: { nav: Nav; defaultName: string }) {
   const [name, setName] = useState(defaultName)
   const [v, setV] = useState({ kcal: '', protein_g: '', carbs_g: '', fat_g: '' } as Record<string, string>)
@@ -95,12 +97,12 @@ function ManualForm({ nav, defaultName }: { nav: Nav; defaultName: string }) {
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre" className="field" />
       <div className="mt-2 grid grid-cols-4 gap-2">
         {fields.map(([k, label]) => (
-          <input key={k} type="number" inputMode="decimal" placeholder={label} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} className="field px-2 text-sm" />
+          <input key={k} type="text" inputMode="decimal" placeholder={label} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} className="field px-2 text-sm" />
         ))}
       </div>
       <button
         disabled={!name.trim() || !v.kcal}
-        onClick={() => nav.go({ name: 'portion', product: { name: name.trim(), source: 'manual', per100: { kcal: +v.kcal, protein_g: +v.protein_g || 0, carbs_g: +v.carbs_g || 0, fat_g: +v.fat_g || 0 } } })}
+        onClick={() => nav.go({ name: 'portion', product: { name: name.trim(), source: 'manual', per100: { kcal: num(v.kcal), protein_g: num(v.protein_g), carbs_g: num(v.carbs_g), fat_g: num(v.fat_g) } } })}
         className="btn-primary mt-3 w-full py-2.5"
       >Continuar</button>
     </div>

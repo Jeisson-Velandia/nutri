@@ -3,7 +3,7 @@ import type { Nav, ReviewAddition } from '../App'
 import { db, macrosFor, MEAL_LABEL, mealForNow, rememberFood, type Meal, type Per100 } from '../lib/db'
 import type { AiItem, PlateResult } from '../lib/gemini'
 import { resolveNutrients, type NutrientSource } from '../lib/nutrients'
-import { ConfidenceDot, Header, Icon } from '../ui'
+import { ConfidenceDot, Header, Icon, NumberInput } from '../ui'
 
 interface Row {
   key: string
@@ -257,7 +257,7 @@ function PortionSlider({ row, onChange }: { row: Row; onChange: (g: number) => v
         <span className="text-muted">Porción</span>
         <div className="flex items-center gap-2">
           <button onClick={() => onChange(Math.max(1, row.grams - 10))} className="chip px-2.5 py-1">−</button>
-          <input type="number" inputMode="numeric" value={row.grams} onChange={(e) => onChange(Math.max(1, +e.target.value))} className="field w-20 py-1 text-center tabular-nums" />
+          <NumberInput value={row.grams} onChange={(n) => n && onChange(Math.max(1, Math.round(n)))} decimals={false} className="field w-20 py-1 text-center" />
           <span className="text-muted">g</span>
           <button onClick={() => onChange(row.grams + 10)} className="chip px-2.5 py-1">+</button>
         </div>

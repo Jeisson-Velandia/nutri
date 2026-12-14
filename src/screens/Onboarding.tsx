@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { db, type Activity, type Goal, type Profile, type Sex } from '../lib/db'
 import { ACTIVITY, GOALS, computeTargets } from '../lib/nutrition'
+import { NumberInput } from '../ui'
 
 const DAYS = ['D', 'L', 'M', 'X', 'J', 'V', 'S']
 
@@ -179,7 +180,7 @@ function NumField({ label, value, onChange, step = 1 }: { label: string; value: 
   return (
     <label className="mt-6 block">
       <span className="mb-2 block text-sm text-muted">{label}</span>
-      <input type="number" inputMode="decimal" step={step} value={value || ''} onChange={(e) => onChange(+e.target.value)} className="field tabular-nums" />
+      <NumberInput value={value || ''} onChange={(n) => onChange(n ?? 0)} decimals={step < 1} />
     </label>
   )
 }

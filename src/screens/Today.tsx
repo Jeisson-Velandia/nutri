@@ -4,7 +4,7 @@ import type { Nav } from '../App'
 import { db, MEAL_LABEL, shiftDate, todayISO, type Entry, type Health, type Meal, type Profile } from '../lib/db'
 import { dayTargets } from '../lib/nutrition'
 import { lastWeekStart } from '../lib/progress'
-import { Icon, MacroBar, Ring } from '../ui'
+import { Icon, MacroBar, Ring, NumberInput } from '../ui'
 
 const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
@@ -225,7 +225,7 @@ function EditEntry({ entry, onClose }: { entry: Entry; onClose: () => void }) {
           ) : (
             <>
               <button onClick={() => setGrams((g) => Math.max(1, g - 10))} className="chip">−10</button>
-              <input type="number" inputMode="decimal" value={grams} onChange={(e) => setGrams(+e.target.value)} className="field text-center tabular-nums" />
+              <NumberInput value={grams} onChange={(n) => setGrams(n ?? 0)} className="field text-center" />
               <span className="text-muted">g</span>
               <button onClick={() => setGrams((g) => g + 10)} className="chip">+10</button>
             </>
@@ -269,9 +269,9 @@ function EditHealth({ date, health, onClose }: { date: string; health?: Health; 
         <h3 className="text-lg font-semibold">Datos del día</h3>
         <p className="text-sm text-muted">Llegan solos desde Salud con el Atajo; aquí puedes corregirlos.</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <label className="text-xs text-muted">Pasos<input type="number" inputMode="numeric" value={steps} onChange={(e) => setSteps(e.target.value)} className="field mt-1" /></label>
-          <label className="text-xs text-muted">Sueño (h)<input type="number" inputMode="decimal" step={0.25} value={sleep} onChange={(e) => setSleep(e.target.value)} className="field mt-1" /></label>
-          <label className="text-xs text-muted">Peso (kg)<input type="number" inputMode="decimal" step={0.1} value={weight} onChange={(e) => setWeight(e.target.value)} className="field mt-1" /></label>
+          <label className="text-xs text-muted">Pasos<input type="text" inputMode="numeric" value={steps} onChange={(e) => setSteps(e.target.value)} className="field mt-1" /></label>
+          <label className="text-xs text-muted">Sueño (h)<input type="text" inputMode="decimal" value={sleep} onChange={(e) => setSleep(e.target.value)} className="field mt-1" /></label>
+          <label className="text-xs text-muted">Peso (kg)<input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className="field mt-1" /></label>
         </div>
         <button
           onClick={async () => {

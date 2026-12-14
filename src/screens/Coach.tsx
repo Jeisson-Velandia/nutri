@@ -5,7 +5,7 @@ import { db, MEAL_LABEL, mealForNow, shiftDate, todayISO, type Meal, type Profil
 import { generateCoachPlan, type CoachMeal, type CoachPlan, type CoachPrefs, type CoachSession } from '../lib/gemini'
 import { GOALS, targetsForDay } from '../lib/nutrition'
 import { daysBetween } from '../lib/progress'
-import { AiSpinner, ErrorBox } from '../ui'
+import { AiSpinner, ErrorBox, NumberInput } from '../ui'
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 const DAY_SHORT = ['D', 'L', 'M', 'X', 'J', 'V', 'S']
@@ -140,10 +140,10 @@ function PrefsForm({ profile, initial, onSubmit, onCancel }: { profile: Profile;
 
       <div className="grid grid-cols-2 gap-3">
         <Field title="Minutos por sesión">
-          <input type="number" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(+e.target.value)} className="field" />
+          <NumberInput value={minutes} onChange={(n) => setMinutes(n ?? 0)} decimals={false} />
         </Field>
         <Field title="Comidas al día">
-          <input type="number" inputMode="numeric" min={3} max={6} value={mealsPerDay} onChange={(e) => setMeals(+e.target.value)} className="field" />
+          <NumberInput value={mealsPerDay} onChange={(n) => setMeals(n ?? 0)} decimals={false} />
         </Field>
       </div>
 

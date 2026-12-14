@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Nav, PortionFood } from '../App'
 import { db, macrosFor, MEAL_LABEL, mealForNow, rememberFood, type Meal } from '../lib/db'
-import { Header } from '../ui'
+import { Header, NumberInput } from '../ui'
 
 export default function Portion({ nav, product }: { nav: Nav; product: PortionFood }) {
   const [grams, setGrams] = useState<number>(product.servingG ?? 100)
@@ -47,7 +47,7 @@ export default function Portion({ nav, product }: { nav: Nav; product: PortionFo
 
         <div className="mt-4 flex items-center gap-2">
           <button onClick={() => setGrams((g) => Math.max(1, g - 10))} className="chip">−10</button>
-          <input type="number" inputMode="decimal" value={grams || ''} onChange={(e) => setGrams(+e.target.value)} className="field text-center text-lg tabular-nums" />
+          <NumberInput value={grams || ''} onChange={(n) => setGrams(n ?? 0)} className="field text-center text-lg" />
           <span className="text-muted">g</span>
           <button onClick={() => setGrams((g) => g + 10)} className="chip">+10</button>
         </div>
