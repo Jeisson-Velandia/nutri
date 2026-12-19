@@ -124,7 +124,7 @@ export default function Today({ nav, profile }: { nav: Nav; profile: Profile }) 
         </div>
       )}
       <div className="mx-5 mt-2 flex items-center justify-between text-[11px] text-muted">
-        <span>{health?.updatedAt ? `Salud: ${new Date(health.updatedAt).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : 'Sin datos de Salud hoy'}</span>
+        <span>{health?.updatedAt ? `Salud: ${new Date(health.updatedAt).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : (date === todayISO() ? 'Sin datos de Salud hoy' : 'Sin datos de Salud · toca las tarjetas para llenarlos')}</span>
         <button
           onClick={() => { window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(localStorage.getItem('nutri-shortcut-name') || 'Nutrí')}` }}
           className="chip px-2.5 py-1 text-[11px]"
@@ -267,7 +267,8 @@ function EditHealth({ date, health, onClose }: { date: string; health?: Health; 
   const sleepValue = sleepH.trim() === '' && sleepM.trim() === ''
     ? undefined
     : +((Number(sleepH || 0) + Math.min(59, Number(sleepM || 0)) / 60).toFixed(2))
-  const [weight, setWeight] = useState<string>(health?.weightKg?.toString() ?? '')
+  const [weight, setWeight] = useState<string>(health?.weightKg?.toString().replace('.', ',') ?? '')
+  const [active, setActive] = useState<string>(health?.activeKcal != null ? String(Math.round(health.activeKcal)) : '')
   const num = (v: string) => (v.trim() === '' ? undefined : +v.replace(',', '.'))
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={onClose}>
@@ -286,9 +287,12 @@ function EditHealth({ date, health, onClose }: { date: string; health?: Health; 
           </div>
           <label className="text-xs text-muted">Peso (kg)<input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className="field mt-1" /></label>
         </div>
+        <label className="mt-3 block text-xs text-muted">Calorías activas (kcal, de la app Actividad o Salud)
+          <input type="text" inputMode="numeric" value={active} onChange={(e) => setActive(e.target.value.replace(/\D/g, '').slice(0, 4))} className="field mt-1" placeholder="Ej: 520" />
+        </label>
         <button
           onClick={async () => {
-            await db.health.put({ ...(health ?? {}), date, steps: num(steps), sleepH: sleepValue, weightKg: num(weight), source: 'manual' })
+            await db.health.put({ ...(health ?? {}), date, steps: num(steps.replace(/\./g, '')), sleepH: sleepValue, weightKg: num(weight), activeKcal: num(active), source: 'manual' })
             onClose()
           }}
           className="btn-primary mt-5 w-full"
